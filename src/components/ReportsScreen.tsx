@@ -1,0 +1,291 @@
+import React, { useMemo, useState } from 'react';
+import {
+  BarChart3,
+  TrendingUp,
+  Wallet,
+  Landmark,
+  Receipt,
+  Calendar,
+  Download,
+} from 'lucide-react';
+import { PawnTicket, SaleRecord } from '../types';
+import { formatDateTime, formatMonthLabel, formatTHB, getMonthKey } from '../utils/format';
+
+interface ReportsScreenProps {
+  sales: SaleRecord[];
+  pawnTickets: PawnTicket[];
+}
+
+export const ReportsScreen: React.FC<ReportsScreenProps> = ({ sales, pawnTickets }) => {
+  const availableMonths = useMemo(() => {
+    const set = new Set<string>();
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    set.add(currentMonth);
+    sales.forEach((s) => set.add(getMonthKey(s.date)));
+    pawnTickets.forEach((t) => {
+      if (t.redeemedDate) set.add(getMonthKey(t.redeemedDate));
+      set.add(getMonthKey(t.pawnDate));
+    });
+    return Array.from(set).sort().reverse();
+  }, [sales, pawnTickets]);
+
+  const [selectedMonth, setSelectedMonth] = useState<string>(availableMonths[0]);
+
+  const monthData = useMemo(() => {
+    const monthSales = sales.filter((s) => getMonthKey(s.date) === selectedMonth);
+    const totalRevenue = monthSales.reduce((s, r) => s + r.totalRevenue, 0);
+    const totalCost = monthSales.reduce((s, r) => s + r.totalCost, 0);
+    const salesProfit = monthSales.reduce((s, r) => s + r.totalProfit, 0);
+
+    const pawnInterest = pawnTickets
+      .filter((t) => {
+        const refDate = t.redeemedDate || t.pawnDate;
+        return getMonthKey(refDate) === selectedMonth && t.interestEarned > 0;
+      })
+      .reduce((s, t) => s + t.interestEarned, 0);
+
+    const totalCombinedProfit = salesProfit + pawnInterest;
+    const margin = totalRevenue > 0 ? ((salesProfit / totalRevenue) * 100).toFixed(1) : '0.0';
+
+    // Category breakdown
+    const catMap = new Map<string, { revenue: number; profit: number; qty: number }>();
+    monthSales.forEach((sale) => {
+      sale.items.forEach((it) => {
+        const prev = catMap.get(it.category) || { revenue: 0, profit: 0, qty: 0 };
+        const rev = it.sellingPrice * it.qty;
+        const prof = (it.sellingPrice - it.costPrice) * it.qty;
+        catMap.set(it.category, {
+          revenue: prev.revenue + rev,
+          profit: prev.profit + prof,
+          qty: prev.qty + it.qty,
+        });
+      });
+    });
+
+    const categories = Array.from(catMap.entries())
+      .map(([name, val]) => ({ name, ...val }))
+      .sort((a, b) => b.revenue - a.revenue);
+
+    return {
+      monthSales,
+      totalRevenue,
+      totalCost,
+      salesProfit,
+      pawnInterest,
+      totalCombinedProfit,
+      margin,
+      categories,
+    };
+  }, [sales, pawnTickets, selectedMonth]);
+
+  const handleExportCSV = () => {
+    const headers = ['เลขที่บิล', 'วันที่', 'ลูกค้า', 'ช่องทาง', 'ต้นทุนรวม', 'ยอดขายสุทธิ', 'กำไร'];
+    const rows = monthData.monthSales.map((s) => [
+      s.invoiceNo,
+      s.date,
+      `"${s.customerName}"`,
+      s.paymentMethod,
+      s.totalCost,
+      s.totalRevenue,
+      s.totalProfit,
+    ]);
+    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `monthly-report-${selectedMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Month Selector Header */}
+      <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+            <Calendar className="w-5 h-5 text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-white">สรุปยอดขาย & กำไรรายเดือน</h2>
+            <p className="text-xs text-neutral-400">
+              แสดงยอดขาย ต้นทุน กำไรสุทธิ และดอกเบี้ยรับจากจำนำ
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="px-3.5 py-2 rounded-xl bg-black border border-neutral-700 text-sm text-white focus:outline-none focus:border-red-500"
+          >
+            {availableMonths.map((m) => (
+              <option key={m} value={m}>
+                {formatMonthLabel(m)}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={handleExportCSV}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-medium border border-neutral-700 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs text-neutral-400">
+            <span>ยอดขายรวม ({monthData.monthSales.length} บิล)</span>
+            <BarChart3 className="w-4 h-4 text-red-400" />
+          </div>
+          <div className="text-2xl font-bold font-mono-num text-white mt-1.5">
+            {formatTHB(monthData.totalRevenue)}
+          </div>
+        </div>
+
+        <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs text-neutral-400">
+            <span>ต้นทุนสินค้ารวม</span>
+            <Wallet className="w-4 h-4 text-amber-400" />
+          </div>
+          <div className="text-2xl font-bold font-mono-num text-amber-400 mt-1.5">
+            {formatTHB(monthData.totalCost)}
+          </div>
+        </div>
+
+        <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs text-neutral-400">
+            <span>กำไรจากการขาย (Margin {monthData.margin}%)</span>
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+          </div>
+          <div className="text-2xl font-bold font-mono-num text-emerald-400 mt-1.5">
+            +{formatTHB(monthData.salesProfit)}
+          </div>
+        </div>
+
+        <div className="bg-neutral-900/90 border border-emerald-500/30 rounded-2xl p-4 bg-gradient-to-br from-slate-900 to-emerald-950/20">
+          <div className="flex items-center justify-between text-xs text-neutral-300">
+            <span>กำไรสุทธิรวม (ขาย + ดอกเบี้ยจำนำ)</span>
+            <Landmark className="w-4 h-4 text-emerald-400" />
+          </div>
+          <div className="text-2xl font-bold font-mono-num text-emerald-300 mt-1.5">
+            +{formatTHB(monthData.totalCombinedProfit)}
+          </div>
+          <div className="text-[11px] text-neutral-400 mt-0.5">
+            รวมดอกเบี้ยจำนำ {formatTHB(monthData.pawnInterest)}
+          </div>
+        </div>
+      </div>
+
+      {/* Category Breakdown */}
+      <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-neutral-100">สัดส่วนยอดขายตามหมวดหมู่</h3>
+        {monthData.categories.length === 0 ? (
+          <p className="text-xs text-neutral-500 py-4">ยังไม่มีรายการขายในเดือนนี้</p>
+        ) : (
+          <div className="space-y-3">
+            {monthData.categories.map((cat) => {
+              const pct =
+                monthData.totalRevenue > 0
+                  ? Math.round((cat.revenue / monthData.totalRevenue) * 100)
+                  : 0;
+              return (
+                <div key={cat.name} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-neutral-100">
+                      {cat.name} <span className="text-neutral-500">({cat.qty} ชิ้น)</span>
+                    </span>
+                    <div className="font-mono-num flex items-center gap-3">
+                      <span className="text-emerald-400">กำไร +{formatTHB(cat.profit)}</span>
+                      <span className="text-white font-semibold">
+                        {formatTHB(cat.revenue)} ({pct}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-2 rounded-full bg-neutral-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-red-500"
+                      style={{ width: `${Math.max(4, pct)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Sales History Table */}
+      <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-neutral-800 flex items-center gap-2">
+          <Receipt className="w-4 h-4 text-red-400" />
+          <h3 className="text-sm font-semibold text-white">
+            ประวัติบิลขายประจำเดือน {formatMonthLabel(selectedMonth)}
+          </h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-neutral-800 bg-black/60 text-[11px] uppercase tracking-wider text-neutral-400">
+                <th className="py-3 px-4">เลขที่บิล / วันที่</th>
+                <th className="py-3 px-3">ลูกค้า</th>
+                <th className="py-3 px-3">รายการสินค้า</th>
+                <th className="py-3 px-3 text-right">ต้นทุน</th>
+                <th className="py-3 px-3 text-right">ยอดขาย</th>
+                <th className="py-3 px-4 text-right">กำไร</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-800/70 text-sm">
+              {monthData.monthSales.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-neutral-500 text-xs">
+                    ไม่มีรายการขายในเดือนนี้
+                  </td>
+                </tr>
+              ) : (
+                monthData.monthSales.map((s) => (
+                  <tr key={s.id} className="hover:bg-neutral-800/30">
+                    <td className="py-3 px-4">
+                      <div className="font-mono-num text-xs font-semibold text-red-300">
+                        {s.invoiceNo}
+                      </div>
+                      <div className="text-[11px] text-neutral-400 mt-0.5">
+                        {formatDateTime(s.date)}
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-xs">
+                      <div className="text-neutral-100 font-medium">{s.customerName}</div>
+                      <div className="text-neutral-400">{s.paymentMethod}</div>
+                    </td>
+                    <td className="py-3 px-3 text-xs text-neutral-300">
+                      {s.items.map((it, i) => (
+                        <div key={i}>
+                          • {it.name} <span className="text-neutral-500">x{it.qty}</span>
+                        </div>
+                      ))}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono-num text-xs text-amber-400">
+                      {formatTHB(s.totalCost)}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono-num text-xs text-white font-semibold">
+                      {formatTHB(s.totalRevenue)}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono-num text-xs text-emerald-400 font-bold">
+                      +{formatTHB(s.totalProfit)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
