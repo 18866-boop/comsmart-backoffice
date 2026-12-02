@@ -399,7 +399,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 py-6">
+      <main key={activeTab} className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 py-6 animate-fade-up">
         {activeTab === 'inventory' && (
           <InventoryScreen
             products={products}

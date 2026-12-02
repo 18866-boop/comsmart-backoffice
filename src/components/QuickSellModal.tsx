@@ -78,7 +78,7 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden shadow-2xl"
+        className="w-full max-w-4xl bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden shadow-2xl animate-modal-in"
       >
         {/* Top Product Header */}
         <div className="px-6 py-4 border-b border-neutral-800 bg-black/60 flex items-start justify-between gap-4">

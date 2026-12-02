@@ -161,7 +161,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl rounded-3xl border border-neutral-700 bg-neutral-900 shadow-2xl shadow-black/90 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-5xl rounded-3xl border border-neutral-700 bg-neutral-900 shadow-2xl shadow-black/90 overflow-hidden animate-modal-in"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >

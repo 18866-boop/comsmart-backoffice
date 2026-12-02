@@ -151,7 +151,7 @@ export const WarrantyCheckModal: React.FC<WarrantyCheckModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        className="w-full max-w-4xl bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
