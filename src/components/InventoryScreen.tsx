@@ -6,7 +6,6 @@ import {
   Edit3,
   Trash2,
   ShoppingCart,
-  AlertCircle,
   X,
   ScanBarcode,
   ShieldCheck,
@@ -61,14 +60,14 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
     name: '',
     brand: '',
     category: 'GPU' as ProductCategory,
-    condition: 'มือ 1' as ProductCondition,
+    condition: 'มือ 2' as ProductCondition,
     specs: '',
     serialNumber: '',
     costPrice: 0,
     suggestedPrice: 0,
     stock: 1,
-    minStock: 1,
-    warranty: '3 ปี',
+    minStock: 0,
+    warranty: 'ประกันร้าน 30 วัน',
     storageLocation: '',
     accessories: '',
     deviceCode: '',
@@ -83,14 +82,14 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
       name: '',
       brand: '',
       category: 'GPU',
-      condition: 'มือ 1',
+      condition: 'มือ 2',
       specs: '',
       serialNumber: '',
       costPrice: 0,
       suggestedPrice: 0,
       stock: 1,
-      minStock: 1,
-      warranty: '3 ปี',
+      minStock: 0,
+      warranty: 'ประกันร้าน 30 วัน',
       storageLocation: '',
       accessories: '',
       deviceCode: '',
@@ -163,10 +162,11 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
   }, [products, search, selectedCat]);
 
   const stats = useMemo(() => {
+    const readyCount = products.filter((p) => p.stock > 0).length;
     const totalUnits = products.reduce((s, p) => s + p.stock, 0);
     const totalCostValue = products.reduce((s, p) => s + p.costPrice * p.stock, 0);
-    const lowStockCount = products.filter((p) => p.stock <= p.minStock).length;
-    return { totalUnits, totalCostValue, lowStockCount };
+    const soldOutCount = products.filter((p) => p.stock === 0).length;
+    return { readyCount, totalUnits, totalCostValue, soldOutCount };
   }, [products]);
 
   return (
@@ -174,21 +174,21 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
-          <div className="text-xs text-neutral-400">รายการสินค้าในร้าน</div>
+          <div className="text-xs text-neutral-400">สินค้าพร้อมขายในร้าน</div>
           <div className="text-2xl font-bold font-mono-num text-white mt-1">
-            {products.length} <span className="text-sm font-normal text-neutral-400">รุ่น ({stats.totalUnits} ชิ้น)</span>
+            {stats.readyCount} <span className="text-sm font-normal text-neutral-400">ชิ้น</span>
           </div>
         </div>
         <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
-          <div className="text-xs text-neutral-400">มูลค่าต้นทุนสต็อกรวม</div>
+          <div className="text-xs text-neutral-400">มูลค่าต้นทุนของในร้าน</div>
           <div className="text-2xl font-bold font-mono-num text-amber-400 mt-1">
             {formatTHB(stats.totalCostValue)}
           </div>
         </div>
         <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4">
-          <div className="text-xs text-neutral-400">สินค้าใกล้หมด / หมดสต็อก</div>
-          <div className="text-2xl font-bold font-mono-num text-rose-400 mt-1 flex items-center gap-2">
-            {stats.lowStockCount} <span className="text-sm font-normal text-neutral-400">รายการ</span>
+          <div className="text-xs text-neutral-400">ขายออกแล้ว (หมดสต็อก)</div>
+          <div className="text-2xl font-bold font-mono-num text-emerald-400 mt-1 flex items-center gap-2">
+            {stats.soldOutCount} <span className="text-sm font-normal text-neutral-400">รายการ</span>
           </div>
         </div>
       </div>
@@ -256,7 +256,6 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
                 </tr>
               ) : (
                 filtered.map((p) => {
-                  const isLow = p.stock <= p.minStock;
                   return (
                     <tr
                       key={p.id}
@@ -309,16 +308,13 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
                       </td>
                       <td className="py-4 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-mono-num font-semibold ${
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
                             p.stock === 0
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                              : isLow
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                              ? 'bg-neutral-800 text-neutral-400 border border-neutral-700'
                               : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                           }`}
                         >
-                          {isLow && <AlertCircle className="w-3.5 h-3.5" />}
-                          {p.stock}
+                          {p.stock === 0 ? 'ขายแล้ว' : `มีของ (${p.stock})`}
                         </span>
                       </td>
                       <td className="py-4 px-5 text-right" onClick={(e) => e.stopPropagation()}>

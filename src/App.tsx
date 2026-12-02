@@ -28,9 +28,9 @@ import { QuickSellModal } from './components/QuickSellModal';
 import { WarrantyCheckModal } from './components/WarrantyCheckModal';
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'techpro_pos_products_v1',
-  SALES: 'techpro_pos_sales_v1',
-  PAWN: 'techpro_pos_pawn_v1',
+  PRODUCTS: 'comsmart_products_v2',
+  SALES: 'comsmart_sales_v2',
+  PAWN: 'comsmart_pawn_v2',
 };
 
 function loadFromStorage<T>(key: string, fallback: T): T {
