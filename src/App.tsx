@@ -221,6 +221,24 @@ export function App() {
     setPawnTickets((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const handleUpdateSale = (updated: SaleRecord) => {
+    setSales((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+  };
+
+  const handleDeleteSale = (id: string) => {
+    const target = sales.find((s) => s.id === id);
+    if (target) {
+      // Restore stock when a sale is cancelled/deleted
+      setProducts((prev) =>
+        prev.map((p) => {
+          const soldItem = target.items.find((it) => it.productId === p.id);
+          return soldItem ? { ...p, stock: p.stock + soldItem.qty } : p;
+        })
+      );
+    }
+    setSales((prev) => prev.filter((s) => s.id !== id));
+  };
+
   const handleRedeemPawn = (id: string, interestAmount: number) => {
     const today = new Date().toISOString().slice(0, 10);
     setPawnTickets((prev) =>
@@ -432,7 +450,12 @@ export function App() {
         )}
 
         {activeTab === 'reports' && (
-          <ReportsScreen sales={sales} pawnTickets={pawnTickets} />
+          <ReportsScreen
+            sales={sales}
+            pawnTickets={pawnTickets}
+            onUpdateSale={handleUpdateSale}
+            onDeleteSale={handleDeleteSale}
+          />
         )}
       </main>
 
