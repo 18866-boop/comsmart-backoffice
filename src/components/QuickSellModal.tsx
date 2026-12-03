@@ -111,11 +111,18 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
                 ฝั่งซ้าย • ต้นทุน
               </span>
 
-              <div className="mt-5 space-y-4">
+              <div className="mt-5 space-y-3">
                 <div className="p-4 rounded-xl bg-black/80 border border-neutral-800">
                   <div className="text-xs text-neutral-400">ต้นทุน / ชิ้น</div>
                   <div className="text-3xl font-bold font-mono-num text-amber-400 mt-1">
                     {formatTHB(product.costPrice)}
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-black/80 border border-neutral-800">
+                  <div className="text-xs text-neutral-400">ราคาที่เราจะขาย (ราคาตั้งขาย)</div>
+                  <div className="text-2xl font-bold font-mono-num text-white mt-1">
+                    {formatTHB(product.suggestedPrice)}
                   </div>
                 </div>
 
@@ -148,7 +155,6 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
             </div>
 
             <div className="text-xs text-neutral-400 space-y-1 pt-2 border-t border-neutral-800/80">
-              <div>ราคาแนะนำหน้าป้าย: {formatTHB(product.suggestedPrice)}</div>
               <div>ประกัน: {product.warranty}</div>
             </div>
           </div>
@@ -157,13 +163,13 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
           <div className="p-6 bg-black/40 flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-md">
-                ฝั่งขวา • ราคาขาย
+                ฝั่งขวา • ราคาที่ขายไป
               </span>
 
               {/* Selling Price Input */}
               <div>
                 <label className="block text-xs text-neutral-300 mb-1.5 font-medium">
-                  ใส่ราคาขายจริง / ชิ้น (บาท)
+                  ใส่ราคาที่ขายไปจริง / ชิ้น (บาท)
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 text-xl font-bold">
