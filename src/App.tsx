@@ -26,6 +26,7 @@ import { PawnScreen } from './components/PawnScreen';
 import { ReportsScreen } from './components/ReportsScreen';
 import { QuickSellModal } from './components/QuickSellModal';
 import { WarrantyCheckModal } from './components/WarrantyCheckModal';
+import { ProductDetailModal } from './components/ProductDetailModal';
 
 const STORAGE_KEYS = {
   PRODUCTS: 'comsmart_products_v2',
@@ -56,6 +57,7 @@ export function App() {
 
   const [highlightedPawnId, setHighlightedPawnId] = useState<string | null>(null);
   const [quickSellProduct, setQuickSellProduct] = useState<Product | null>(null);
+  const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [warrantyModalOpen, setWarrantyModalOpen] = useState(false);
   const [warrantyInitialSn, setWarrantyInitialSn] = useState('');
@@ -81,7 +83,7 @@ export function App() {
   // 2) Typing any single printable character anywhere (outside inputs) opens center-screen spotlight
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (spotlightOpen || quickSellProduct || warrantyModalOpen) return;
+      if (spotlightOpen || quickSellProduct || warrantyModalOpen || viewingProduct) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -117,7 +119,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [spotlightOpen, quickSellProduct, warrantyModalOpen]);
+  }, [spotlightOpen, quickSellProduct, warrantyModalOpen, viewingProduct]);
 
   const handleOpenQuickSell = (product: Product) => {
     if (product.stock <= 0) return;
@@ -441,11 +443,22 @@ export function App() {
         onClose={() => setSpotlightOpen(false)}
         products={products}
         pawnTickets={pawnTickets}
-        onAddToCartAndGoPOS={handleOpenQuickSell}
+        onAddToCartAndGoPOS={(product) => setViewingProduct(product)}
         onNavigateTab={(tab) => setActiveTab(tab)}
         onSelectPawnTicket={(ticketId) => {
           setHighlightedPawnId(ticketId);
           setActiveTab('pawn');
+        }}
+      />
+
+      {/* Product Detail Modal (Opened from Search or Inventory) */}
+      <ProductDetailModal
+        product={viewingProduct}
+        onClose={() => setViewingProduct(null)}
+        onSell={handleOpenQuickSell}
+        onOpenWarrantyCheck={(sn) => {
+          setWarrantyInitialSn(sn);
+          setWarrantyModalOpen(true);
         }}
       />
 

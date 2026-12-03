@@ -6,7 +6,6 @@ import {
   ArrowRight,
   CornerDownLeft,
   BarChart3,
-  Plus,
   X,
 } from 'lucide-react';
 import { ActiveTab, PawnTicket, Product } from '../types';
@@ -123,7 +122,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const handleSelect = (item: SearchResultItem) => {
     if (item.type === 'product') {
-      if (item.product.stock <= 0) return;
       onAddToCartAndGoPOS(item.product);
       onClose();
     } else if (item.type === 'pawn') {
@@ -209,12 +207,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     data-idx={idx}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => handleSelect(item)}
-                    disabled={outOfStock}
                     className={`w-full flex items-center justify-between gap-4 px-5 py-4 rounded-2xl text-left transition-colors ${
                       isSelected
                         ? 'bg-red-600/20 border border-red-500/50'
                         : 'border border-transparent hover:bg-neutral-800/70'
-                    } ${outOfStock ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    } ${outOfStock ? 'opacity-60' : ''}`}
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className="w-12 h-12 rounded-xl bg-neutral-800 border border-neutral-700 flex items-center justify-center shrink-0">
@@ -257,7 +254,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         </div>
                       </div>
                       <div className="w-9 h-9 rounded-xl bg-red-600/25 text-red-300 flex items-center justify-center">
-                        <Plus className="w-5 h-5" />
+                        <ArrowRight className="w-5 h-5" />
                       </div>
                     </div>
                   </button>
@@ -351,7 +348,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               <kbd className="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 font-mono-num flex items-center gap-0.5">
                 <CornerDownLeft className="w-3 h-3" /> Enter
               </kbd>
-              ขายสินค้านี้ / เปิด
+              ดูรายละเอียดสินค้า / เปิด
             </span>
           </div>
           <span className="text-red-400">Tip: พิมพ์ตัวอักษรใดก็ได้บนคีย์บอร์ดเพื่อค้นหาทันที</span>
