@@ -65,7 +65,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </div>
             </div>
             <div className="p-4 rounded-xl bg-black/70 border border-neutral-800">
-              <div className="text-xs text-neutral-400">ราคาแนะนำขาย</div>
+              <div className="text-xs text-neutral-400">ราคาตั้งขาย</div>
               <div className="text-2xl font-bold font-mono-num text-emerald-400 mt-1">
                 {formatTHB(product.suggestedPrice)}
               </div>

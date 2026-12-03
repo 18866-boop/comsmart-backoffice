@@ -248,7 +248,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
-                        <div className="text-xs text-neutral-400">ราคาแนะนำ</div>
+                        <div className="text-xs text-neutral-400">ราคาตั้งขาย</div>
                         <div className="text-xl font-bold font-mono-num text-emerald-400">
                           {formatTHB(p.suggestedPrice)}
                         </div>

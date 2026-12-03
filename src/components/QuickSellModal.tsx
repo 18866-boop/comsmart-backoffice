@@ -30,7 +30,7 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
   onConfirmQuickSale,
 }) => {
   const [qty, setQty] = useState(1);
-  const [sellingPrice, setSellingPrice] = useState(0);
+  const [sellingPriceInput, setSellingPriceInput] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('โอนเงิน / QR');
   const [customerName, setCustomerName] = useState('ลูกค้าหน้าร้าน');
   const priceInputRef = useRef<HTMLInputElement>(null);
@@ -38,12 +38,11 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
   useEffect(() => {
     if (product) {
       setQty(1);
-      setSellingPrice(product.suggestedPrice);
+      setSellingPriceInput('');
       setPaymentMethod('โอนเงิน / QR');
       setCustomerName('ลูกค้าหน้าร้าน');
       const timer = window.setTimeout(() => {
         priceInputRef.current?.focus();
-        priceInputRef.current?.select();
       }, 30);
       return () => window.clearTimeout(timer);
     }
@@ -51,15 +50,17 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
 
   if (!product) return null;
 
+  const sellingPrice = sellingPriceInput === '' ? 0 : Math.max(0, Number(sellingPriceInput));
+  const hasPrice = sellingPriceInput !== '';
   const totalCost = product.costPrice * qty;
   const totalSell = sellingPrice * qty;
   const profit = totalSell - totalCost;
-  const isLoss = profit < 0;
+  const isLoss = hasPrice && profit < 0;
   const marginPct = totalSell > 0 ? ((profit / totalSell) * 100).toFixed(1) : '0.0';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (product.stock <= 0 || qty <= 0) return;
+    if (product.stock <= 0 || qty <= 0 || !hasPrice) return;
     onConfirmQuickSale({
       product,
       qty,
@@ -120,7 +121,7 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
                 </div>
 
                 <div className="p-4 rounded-xl bg-black/80 border border-neutral-800">
-                  <div className="text-xs text-neutral-400">ราคาที่เราจะขาย (ราคาตั้งขาย)</div>
+                  <div className="text-xs text-neutral-400">ราคาตั้งขายของร้าน</div>
                   <div className="text-2xl font-bold font-mono-num text-white mt-1">
                     {formatTHB(product.suggestedPrice)}
                   </div>
@@ -140,14 +141,21 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
                         : 'bg-emerald-950/20 border-emerald-500/30'
                     }`}
                   >
-                    <div className="text-xs text-neutral-400">กำไร ({marginPct}%)</div>
+                    <div className="text-xs text-neutral-400">
+                      กำไร {hasPrice ? `(${marginPct}%)` : ''}
+                    </div>
                     <div
                       className={`text-lg font-bold font-mono-num mt-0.5 ${
-                        isLoss ? 'text-rose-400' : 'text-emerald-400'
+                        !hasPrice
+                          ? 'text-neutral-500'
+                          : isLoss
+                          ? 'text-rose-400'
+                          : 'text-emerald-400'
                       }`}
                     >
-                      {profit >= 0 ? '+' : ''}
-                      {formatTHB(profit)}
+                      {!hasPrice
+                        ? 'รอใส่ราคาขาย'
+                        : `${profit >= 0 ? '+' : ''}${formatTHB(profit)}`}
                     </div>
                   </div>
                 </div>
@@ -180,9 +188,10 @@ export const QuickSellModal: React.FC<QuickSellModalProps> = ({
                     type="number"
                     min={0}
                     required
-                    value={sellingPrice}
-                    onChange={(e) => setSellingPrice(Math.max(0, Number(e.target.value)))}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-900 border-2 font-mono-num text-2xl font-bold text-right focus:outline-none ${
+                    value={sellingPriceInput}
+                    onChange={(e) => setSellingPriceInput(e.target.value)}
+                    placeholder="กรอกราคาขาย..."
+                    className={`w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-900 border-2 font-mono-num text-2xl font-bold text-right placeholder:text-neutral-600 placeholder:text-base focus:outline-none ${
                       isLoss
                         ? 'border-rose-500 text-rose-300'
                         : 'border-emerald-500/70 text-emerald-300 focus:border-emerald-400'

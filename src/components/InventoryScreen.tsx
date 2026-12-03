@@ -241,7 +241,7 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
                 <th className="py-3 px-4">สินค้า / สเปค</th>
                 <th className="py-3 px-3">หมวดหมู่</th>
                 <th className="py-3 px-3 text-right">ต้นทุน</th>
-                <th className="py-3 px-3 text-right">ราคาแนะนำ</th>
+                <th className="py-3 px-3 text-right">ราคาตั้งขาย</th>
                 <th className="py-3 px-3 text-center">คงเหลือ</th>
                 <th className="py-3 px-4 text-right">จัดการ</th>
               </tr>
@@ -500,7 +500,7 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-emerald-400 mb-1">ราคาแนะนำขาย (บาท)</label>
+                <label className="block text-xs text-emerald-400 mb-1">ราคาตั้งขาย (บาท)</label>
                 <input
                   type="number"
                   min={0}
