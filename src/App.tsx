@@ -27,6 +27,7 @@ import { ReportsScreen } from './components/ReportsScreen';
 import { QuickSellModal } from './components/QuickSellModal';
 import { WarrantyCheckModal } from './components/WarrantyCheckModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { PrintDocument, PrintDocumentModal } from './components/PrintDocumentModal';
 
 const STORAGE_KEYS = {
   PRODUCTS: 'comsmart_products_v2',
@@ -58,6 +59,8 @@ export function App() {
   const [highlightedPawnId, setHighlightedPawnId] = useState<string | null>(null);
   const [quickSellProduct, setQuickSellProduct] = useState<Product | null>(null);
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
+  const [printDoc, setPrintDoc] = useState<PrintDocument | null>(null);
+  const [lastCompletedSale, setLastCompletedSale] = useState<SaleRecord | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [warrantyModalOpen, setWarrantyModalOpen] = useState(false);
   const [warrantyInitialSn, setWarrantyInitialSn] = useState('');
@@ -174,10 +177,11 @@ export function App() {
       prev.map((p) => (p.id === product.id ? { ...p, stock: Math.max(0, p.stock - qty) } : p))
     );
     setSales((prev) => [newSale, ...prev]);
+    setLastCompletedSale(newSale);
     setToastMessage(
       `ขายสำเร็จ ${invoiceNo} • กำไร ${totalProfit >= 0 ? '+' : ''}฿${totalProfit.toLocaleString('th-TH')}`
     );
-    window.setTimeout(() => setToastMessage(null), 4000);
+    window.setTimeout(() => setToastMessage(null), 6000);
   };
 
   // Inventory handlers
@@ -324,7 +328,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-black text-white flex flex-col">
       {/* Top Enterprise Navbar */}
-      <header className="sticky top-0 z-30 border-b border-neutral-800/90 bg-black/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-neutral-800/90 bg-black/90 backdrop-blur-md">
         <div className="max-w-[1600px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-3.5">
@@ -419,7 +423,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main key={activeTab} className="flex-1 max-w-[1600px] w-full mx-auto px-5 sm:px-8 py-6 animate-fade-up">
+      <main key={activeTab} className="no-print flex-1 max-w-[1600px] w-full mx-auto px-5 sm:px-8 py-6 animate-fade-up">
         {activeTab === 'inventory' && (
           <InventoryScreen
             products={products}
@@ -446,6 +450,7 @@ export function App() {
             onRedeemTicket={handleRedeemPawn}
             onExtendTicket={handleExtendPawn}
             onForfeitToStock={handleForfeitToStock}
+            onPrintTicket={(ticket) => setPrintDoc({ type: 'pawn', ticket })}
           />
         )}
 
@@ -455,6 +460,7 @@ export function App() {
             pawnTickets={pawnTickets}
             onUpdateSale={handleUpdateSale}
             onDeleteSale={handleDeleteSale}
+            onPrintSale={(sale) => setPrintDoc({ type: 'sale', sale })}
           />
         )}
       </main>
@@ -501,10 +507,25 @@ export function App() {
         onClose={() => setWarrantyModalOpen(false)}
       />
 
+      {/* 1-Click Print Document Modal */}
+      <PrintDocumentModal doc={printDoc} onClose={() => setPrintDoc(null)} />
+
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl shadow-emerald-950/50">
-          {toastMessage}
+        <div className="no-print fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl shadow-emerald-950/50 flex items-center gap-3">
+          <span>{toastMessage}</span>
+          {lastCompletedSale && (
+            <button
+              type="button"
+              onClick={() => {
+                setPrintDoc({ type: 'sale', sale: lastCompletedSale });
+                setToastMessage(null);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-white text-emerald-700 text-xs font-bold hover:bg-neutral-100 cursor-pointer"
+            >
+              พิมพ์ใบเสร็จ
+            </button>
+          )}
         </div>
       )}
     </div>

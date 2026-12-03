@@ -11,6 +11,7 @@ import {
   Edit3,
   Trash2,
   X,
+  Printer,
 } from 'lucide-react';
 import { PawnTicket, PaymentMethod, SaleItem, SaleRecord } from '../types';
 import {
@@ -26,6 +27,7 @@ interface ReportsScreenProps {
   pawnTickets: PawnTicket[];
   onUpdateSale: (sale: SaleRecord) => void;
   onDeleteSale: (id: string) => void;
+  onPrintSale: (sale: SaleRecord) => void;
 }
 
 export const ReportsScreen: React.FC<ReportsScreenProps> = ({
@@ -33,6 +35,7 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
   pawnTickets,
   onUpdateSale,
   onDeleteSale,
+  onPrintSale,
 }) => {
   const availableMonths = useMemo(() => {
     const set = new Set<string>();
@@ -368,6 +371,14 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onPrintSale(s)}
+                          className="p-1.5 rounded-lg bg-neutral-800 text-emerald-400 hover:bg-neutral-700 cursor-pointer"
+                          title="พิมพ์ใบเสร็จ / ใบรับประกัน"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditSale(s)}

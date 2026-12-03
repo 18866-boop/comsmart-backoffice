@@ -12,6 +12,7 @@ import {
   ScanBarcode,
   Edit3,
   Trash2,
+  Printer,
 } from 'lucide-react';
 import { PawnStatus, PawnTicket, Product, ProductCategory } from '../types';
 import { formatDateShort, formatTHB, matchesKeywords } from '../utils/format';
@@ -27,6 +28,7 @@ interface PawnScreenProps {
   onRedeemTicket: (id: string, interestAmount: number) => void;
   onExtendTicket: (id: string, interestAmount: number) => void;
   onForfeitToStock: (id: string, suggestedPrice: number) => void;
+  onPrintTicket: (ticket: PawnTicket) => void;
 }
 
 const PAWN_CATEGORIES: ProductCategory[] = [
@@ -49,6 +51,7 @@ export const PawnScreen: React.FC<PawnScreenProps> = ({
   onRedeemTicket,
   onExtendTicket,
   onForfeitToStock,
+  onPrintTicket,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ทั้งหมด' | PawnStatus>('ทั้งหมด');
@@ -301,6 +304,14 @@ export const PawnScreen: React.FC<PawnScreenProps> = ({
                       ดอก {t.interestRate}% ({formatTHB(monthlyInterest)}/ด.)
                     </div>
                     <div className="inline-flex items-center gap-1 mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onPrintTicket(t)}
+                        className="p-1.5 rounded-lg bg-neutral-800 text-emerald-400 hover:bg-neutral-700 cursor-pointer"
+                        title="พิมพ์ใบรับฝากจำนำ"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEditPawnModal(t)}
