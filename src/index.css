@@ -1,22 +1,5 @@
 @import "tailwindcss";
 
-@theme {
-  --color-black: #140509;
-  --color-neutral-950: #1C080D;
-  --color-neutral-900: #2E0B14;
-  --color-neutral-800: #400D18;
-  --color-neutral-700: #70152B;
-  --color-neutral-400: #D9687D;
-  --color-neutral-300: #F2C5CD;
-  --color-red-950: #400D18;
-  --color-red-700: #70152B;
-  --color-red-600: #A92743;
-  --color-red-500: #C43352;
-  --color-red-400: #D9687D;
-  --color-red-300: #F2C5CD;
-  --color-red-200: #F2C5CD;
-}
-
 @layer base {
   html {
     font-size: 18px;
@@ -24,12 +7,6 @@
 
   body {
     font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #1C080D;
-    background-image:
-      radial-gradient(circle at 12% 18%, rgba(169, 39, 67, 0.22), transparent 38%),
-      radial-gradient(circle at 88% 80%, rgba(112, 21, 43, 0.28), transparent 42%);
-    background-attachment: fixed;
-    color: #ffffff;
   }
 
   .font-mono-num {
@@ -68,7 +45,7 @@
   animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Custom thin crimson scrollbar */
+/* Custom thin dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -77,9 +54,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(217, 104, 125, 0.35);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 104, 125, 0.55);
+  background: rgba(148, 163, 184, 0.45);
 }
