@@ -300,13 +300,13 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
                           </span>
                         )}
                       </td>
-                      <td className="py-4 px-4 text-right font-mono-num text-base text-amber-400 font-semibold">
+                      <td className="py-4 px-4 text-right font-mono-num text-base text-amber-400 font-semibold whitespace-nowrap">
                         {formatTHB(p.costPrice)}
                       </td>
-                      <td className="py-4 px-4 text-right font-mono-num text-base text-emerald-400 font-semibold">
+                      <td className="py-4 px-4 text-right font-mono-num text-base text-emerald-400 font-semibold whitespace-nowrap">
                         {formatTHB(p.suggestedPrice)}
                       </td>
-                      <td className="py-4 px-4 text-center">
+                      <td className="py-4 px-4 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
                             p.stock === 0
@@ -317,7 +317,7 @@ export const InventoryScreen: React.FC<InventoryScreenProps> = ({
                           {p.stock === 0 ? 'ขายแล้ว' : `มีของ (${p.stock})`}
                         </span>
                       </td>
-                      <td className="py-4 px-5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td className="py-4 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <div className="inline-flex items-center gap-2">
                           <button
                             onClick={() => onAddToCartAndGoPOS(p)}

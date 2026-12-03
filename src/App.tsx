@@ -325,7 +325,7 @@ export function App() {
     <div className="min-h-screen bg-black text-white flex flex-col">
       {/* Top Enterprise Navbar */}
       <header className="sticky top-0 z-30 border-b border-neutral-800/90 bg-black/90 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-[1600px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/30 border border-red-500/40">
@@ -359,7 +359,7 @@ export function App() {
               พิมพ์ปุ่มใดก็ได้เพื่อค้นหาสินค้า...
             </span>
             <kbd className="px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 font-mono-num text-xs">
-              ⌘K
+              Ctrl+K / ⌘K
             </kbd>
           </button>
 
@@ -388,7 +388,7 @@ export function App() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex items-center gap-2 overflow-x-auto pb-3">
+        <div className="max-w-[1600px] mx-auto px-5 sm:px-8 flex items-center gap-2 overflow-x-auto pb-3">
           {navItems.map(({ id, label, icon: Icon, badge }) => {
             const isActive = activeTab === id;
             return (
@@ -419,7 +419,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main key={activeTab} className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 py-6 animate-fade-up">
+      <main key={activeTab} className="flex-1 max-w-[1600px] w-full mx-auto px-5 sm:px-8 py-6 animate-fade-up">
         {activeTab === 'inventory' && (
           <InventoryScreen
             products={products}
